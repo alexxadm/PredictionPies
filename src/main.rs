@@ -1,15 +1,6 @@
 use axum::{extract::State, http::StatusCode, routing::get, Json, Router};
-use chrono::{DateTime, Utc};
-use serde::Serialize;
-use sqlx::{FromRow, PgPool};
-use uuid::Uuid;
-
-#[derive(Debug, Serialize, FromRow)]
-struct Pie {
-    id: Uuid,
-    prediction: String,
-    created_at: DateTime<Utc>,
-}
+use prediction_pies::{is_valid_prediction, Pie};
+use sqlx::PgPool;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -32,6 +23,13 @@ async fn get_pie(State(pool): State<PgPool>) -> Result<Json<Pie>, (StatusCode, S
     .fetch_one(&pool)
     .await
     .map_err(internal_error)?;
+
+    if !is_valid_prediction(&pie.prediction) {
+        return Err((
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "stored prediction is blank".to_owned(),
+        ));
+    }
 
     Ok(Json(pie))
 }
