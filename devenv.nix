@@ -4,6 +4,7 @@
   packages = [
     pkgs.git
     pkgs.sqlx-cli
+    pkgs.xh
   ];
 
   languages.rust.enable = true;
