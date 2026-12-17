@@ -33,17 +33,21 @@ in
         pass = "pies";
       }
     ];
+    hbaConf = ''
+      local all all trust
+      host all all 127.0.0.1/32 scram-sha-256
+    '';
   };
 
   process.proxy.enable = true;
 
   env = {
-    DATABASE_URL = "postgresql://pies:pies@127.0.0.1:${toString config.env.PGPORT}/prediction_pies";
+    DATABASE_URL = "postgresql://pies@127.0.0.1:${toString config.env.PGPORT}/prediction_pies";
     API_URL = "http://${apiHostname}";
   };
 
   processes.api = {
-    exec = "cargo run";
+    exec = "secretspec run --profile development -- cargo run";
     after = [ "app:migrate" ];
     proxy.hostname = apiHostname;
     ports.http.allocate = 3000;
@@ -51,7 +55,7 @@ in
   };
 
   tasks."app:migrate" = {
-    exec = "sqlx migrate run";
+    exec = "secretspec run --profile development -- sqlx migrate run";
     after = [ "devenv:processes:postgres@ready" ];
   };
 
