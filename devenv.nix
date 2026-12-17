@@ -7,10 +7,15 @@ let
   apiHostname = "api.prediction-pies-${instanceId}.localhost";
 in
 {
-  packages = [
-    pkgs.git
-    pkgs.sqlx-cli
-    pkgs.xh
+  packages = with pkgs; [
+    git
+    sqlx-cli
+    xh
+    prek
+    convco
+    mdformat
+    shfmt
+    shellcheck
   ];
 
   languages.rust.enable = true;
@@ -47,4 +52,7 @@ in
     exec = "sqlx migrate run";
     after = [ "devenv:processes:postgres@ready" ];
   };
+
+  scripts.fmt.exec = "bash ${config.devenv.root}/scripts/quality.sh fmt";
+  scripts.chk.exec = "bash ${config.devenv.root}/scripts/quality.sh chk";
 }
