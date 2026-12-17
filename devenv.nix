@@ -1,5 +1,11 @@
 { config, pkgs, ... }:
 
+let
+  instanceId = builtins.substring 0 12 (
+    builtins.hashString "sha256" config.devenv.root
+  );
+  apiHostname = "api.prediction-pies-${instanceId}.localhost";
+in
 {
   packages = [
     pkgs.git
@@ -22,11 +28,17 @@
     ];
   };
 
-  env.DATABASE_URL = "postgresql://pies:pies@127.0.0.1:${toString config.env.PGPORT}/prediction_pies";
+  process.proxy.enable = true;
+
+  env = {
+    DATABASE_URL = "postgresql://pies:pies@127.0.0.1:${toString config.env.PGPORT}/prediction_pies";
+    API_URL = "http://${apiHostname}";
+  };
 
   processes.api = {
     exec = "cargo run";
     after = [ "app:migrate" ];
+    proxy.hostname = apiHostname;
     ports.http.allocate = 3000;
     env.PORT = toString config.processes.api.ports.http.value;
   };
