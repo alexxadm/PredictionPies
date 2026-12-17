@@ -18,8 +18,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let app = Router::new().route("/pie", get(get_pie)).with_state(pool);
 
-    let addr = std::env::var("APP_ADDR")?;
-    let listener = tokio::net::TcpListener::bind(&addr).await?;
+    let port: u16 = std::env::var("PORT")?.parse()?;
+    let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
     axum::serve(listener, app).await?;
 
     Ok(())

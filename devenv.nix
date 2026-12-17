@@ -11,19 +11,24 @@
 
   services.postgres = {
     enable = true;
+    listen_addresses = "127.0.0.1";
+    port = 5432;
     initialDatabases = [
-      { name = "prediction_pies"; }
+      {
+        name = "prediction_pies";
+        user = "pies";
+        pass = "pies";
+      }
     ];
   };
 
-  env = {
-    DATABASE_URL = "postgresql:///prediction_pies?host=${config.env.PGHOST}";
-    APP_ADDR = "127.0.0.1:3000";
-  };
+  env.DATABASE_URL = "postgresql://pies:pies@127.0.0.1:${toString config.env.PGPORT}/prediction_pies";
 
   processes.api = {
     exec = "cargo run";
     after = [ "app:migrate" ];
+    ports.http.allocate = 3000;
+    env.PORT = toString config.processes.api.ports.http.value;
   };
 
   tasks."app:migrate" = {
