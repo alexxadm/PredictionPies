@@ -15,5 +15,8 @@
     ];
   };
 
-  env.DATABASE_URL = "postgresql:///prediction_pies?host=${config.env.PGHOST}";
+  env = {
+    DATABASE_URL = "postgresql:///prediction_pies?host=${config.env.PGHOST}";
+    APP_ADDR = "127.0.0.1:3000";
+  };
 }
