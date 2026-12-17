@@ -17,8 +17,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 async fn get_pie(State(pool): State<PgPool>) -> Result<Json<Pie>, (StatusCode, String)> {
-    let pie = sqlx::query_as::<_, Pie>(
-        "SELECT id, prediction, created_at FROM predictions ORDER BY random() LIMIT 1",
+    let pie = sqlx::query_as!(
+        Pie,
+        "SELECT id, prediction, created_at FROM predictions ORDER BY random() LIMIT 1"
     )
     .fetch_one(&pool)
     .await
