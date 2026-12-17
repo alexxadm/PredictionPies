@@ -16,6 +16,8 @@ in
     mdformat
     shfmt
     shellcheck
+    zstd
+    gnupg
   ];
 
   languages.rust.enable = true;
